@@ -140,6 +140,7 @@ operator ALL=(root) NOPASSWD: \
     /bin/systemctl reload nginx
 SUDOERS
 chmod 440 /etc/sudoers.d/operator
+visudo -cf /etc/sudoers.d/operator
 
 # ── 10. Gradebook ─────────────────────────────────────────────────────────────
 log "Creating /home/student/gradebook..."
