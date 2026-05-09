@@ -1,0 +1,25 @@
+{
+  "name": "mywebapp",
+  "version": "1.0.0",
+  "description": "Notes Service — Lab 1",
+  "scripts": {
+    "build": "tsc && node scripts/copy-html.js",
+    "start": "node dist/index.js",
+    "migrate": "node dist/db/migrate.js",
+    "dev": "ts-node src/index.ts",
+    "dev:migrate": "ts-node src/db/migrate.ts"
+  },
+  "dependencies": {
+    "@fastify/formbody": "^7.4.0",
+    "fastify": "^4.26.2",
+    "js-yaml": "^4.1.0",
+    "pg": "^8.11.5"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.12.0",
+    "@types/pg": "^8.11.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
