@@ -3,21 +3,25 @@ import fs from 'fs';
 import path from 'path';
 import { getAllNotes, getNoteById, createNote } from './service';
 
+// ── Template helpers ──────────────────────────────────────────────────────────
+
+const TMPL_DIR = path.join(__dirname, 'templates');
+
+function render(file: string, vars: Record<string, string> = {}): string {
+  let html = fs.readFileSync(path.join(TMPL_DIR, file), 'utf-8');
+  for (const [key, val] of Object.entries(vars)) {
+    html = html.split(`{{${key}}}`).join(val);
+  }
+  return html;
+}
+
+function wantsHtml(req: FastifyRequest): boolean {
+  return (req.headers.accept ?? '').includes('text/html');
+}
+
+// ── Routes ────────────────────────────────────────────────────────────────────
+
 export async function notesRoutes(app: FastifyInstance): Promise<void> {
-  const TMPL_DIR = path.join(__dirname, 'templates');
-
-  function render(file: string, vars: Record<string, string> = {}): string {
-    let html = fs.readFileSync(path.join(TMPL_DIR, file), 'utf-8');
-    for (const [key, val] of Object.entries(vars)) {
-      html = html.split(`{{${key}}}`).join(val);
-    }
-    return html;
-  }
-
-  function wantsHtml(req: FastifyRequest): boolean {
-    return (req.headers.accept ?? '').includes('text/html');
-  }
-
   // GET /notes — list all notes
   app.get('/notes', async (req, reply) => {
     const notes = await getAllNotes();
