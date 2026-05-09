@@ -1,0 +1,15 @@
+# mywebapp configuration file
+# Place this file at /etc/mywebapp/config.yaml
+# Permissions should be 640, owner mywebapp:mywebapp
+
+# Interface and port the application listens on
+host: 127.0.0.1
+port: 5200
+
+# PostgreSQL connection settings
+database:
+  host: 127.0.0.1
+  port: 5432
+  name: mywebapp
+  user: mywebapp
+  password: REPLACE_WITH_STRONG_PASSWORD
