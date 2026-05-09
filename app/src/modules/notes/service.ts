@@ -10,7 +10,9 @@ export async function getNoteById(id: number): Promise<Note | null> {
 }
 
 export async function createNote(title: string, content: string): Promise<Note> {
-  if (!title) throw new Error('title is required');
-  if (!content) throw new Error('content is required');
-  return insertNote(title, content);
+  const t = title.trim();
+  const c = content.trim();
+  if (!t) throw new Error('title is required');
+  if (!c) throw new Error('content is required');
+  return insertNote(t, c);
 }
