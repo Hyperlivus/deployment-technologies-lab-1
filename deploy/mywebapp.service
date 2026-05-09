@@ -1,0 +1,29 @@
+[Unit]
+Description=mywebapp Notes Service
+After=network.target postgresql.service
+Requires=mywebapp.socket
+After=mywebapp.socket
+
+[Service]
+Type=simple
+User=mywebapp
+Group=mywebapp
+WorkingDirectory=/opt/mywebapp
+
+# Run DB migration before starting the app
+ExecStartPre=/usr/bin/node /opt/mywebapp/dist/db/migrate.js
+
+# Node picks up the systemd socket via LISTEN_FDS env var
+ExecStart=/usr/bin/node /opt/mywebapp/dist/index.js
+
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/mywebapp
+
+[Install]
+WantedBy=multi-user.target
