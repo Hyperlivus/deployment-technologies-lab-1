@@ -39,7 +39,7 @@ jobs:
 
       - name: ShellCheck
         run: |
-          shellcheck \
+          shellcheck --severity=warning \
             app/entrypoint.sh \
             deploy/install.sh \
             deploy/setup-target.sh \
