@@ -4,6 +4,9 @@ app/node_modules/
 # Build output
 app/dist/
 
+# Test coverage
+app/coverage/
+
 # Environment / config overrides
 *.env
 .env*

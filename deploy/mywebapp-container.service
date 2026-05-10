@@ -1,0 +1,23 @@
+[Unit]
+Description=MyWebApp (Docker Compose stack)
+Documentation=https://github.com/Hyperlivus/lab_1
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/mywebapp
+EnvironmentFile=/opt/mywebapp/.env
+
+# Pull latest image before starting (no-op if already up-to-date)
+ExecStartPre=-/usr/bin/docker compose pull --quiet
+
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose down
+
+# Allow extra time for image pull on first start
+TimeoutStartSec=180
+
+[Install]
+WantedBy=multi-user.target
