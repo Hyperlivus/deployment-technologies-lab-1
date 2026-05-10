@@ -11,6 +11,10 @@ app/dist/
 # Config with secrets (template is tracked, actual file is not)
 config/config.yaml
 
+# Docker
+.env
+!.env.example
+
 # OS
 .DS_Store
 Thumbs.db

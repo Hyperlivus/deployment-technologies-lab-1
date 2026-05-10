@@ -170,6 +170,123 @@ database:
 
 ---
 
+## Запуск через Docker Compose
+
+### Вимоги
+
+- [Docker](https://docs.docker.com/get-docker/) 24+
+- [Docker Compose](https://docs.docker.com/compose/) v2 (вбудований у Docker Desktop та сучасні версії Docker)
+
+### Структура Docker-файлів
+
+```
+lab_1/
+├── docker-compose.yml          # оркестрація трьох сервісів
+├── .env.example                # шаблон змінних середовища
+├── app/
+│   ├── Dockerfile              # multi-stage build (builder → production)
+│   └── entrypoint.sh           # генерує config.yaml з env, запускає migrate → app
+└── docker/
+    └── nginx/
+        └── nginx.conf          # конфіг nginx для Docker-мережі
+```
+
+### Архітектура в Docker
+
+```
+Клієнт
+  │
+  ▼ :80 (відкритий назовні)
+nginx (контейнер)
+  │  відкриває: /  та  /notes*
+  ▼ app:5200 (тільки всередині мережі mywebapp-net)
+app (контейнер, Fastify)
+  │  міграція виконується при старті
+  ▼ db:5432 (тільки всередині мережі mywebapp-net)
+db (контейнер, PostgreSQL 16)
+  │
+  ▼ named volume: postgres-data
+```
+
+Всі три сервіси ізольовані в окремій мережі `mywebapp-net`. Порт 5432 та 5200 недоступні з хост-машини.
+
+### Запуск
+
+```bash
+# 1. Скопіювати шаблон змінних та задати пароль БД
+cp .env.example .env
+# Відредагувати .env — змінити DB_PASSWORD на довільний надійний пароль
+
+# 2. Підняти всі сервіси
+docker compose up -d
+
+# 3. Перевірити, що всі контейнери запущені
+docker compose ps
+```
+
+Після старту застосунок доступний на `http://localhost`.
+
+Перший запуск будує Docker-образ застосунку (~1-2 хв). Повторні запуски використовують кеш.
+
+### Зупинка та перезапуск
+
+```bash
+# Зупинити контейнери (дані БД зберігаються)
+docker compose down
+
+# Перезапустити конкретний сервіс
+docker compose restart app
+
+# Переглянути логи
+docker compose logs -f
+docker compose logs -f app
+```
+
+### Персистентність даних
+
+Дані PostgreSQL зберігаються у named volume `postgres-data`, що відповідає директорії `/var/lib/docker/volumes/` на хост-машині.
+
+| Подія | Чи зберігаються дані |
+|-------|----------------------|
+| `docker compose down` | Так |
+| `docker compose restart` | Так |
+| `docker rm` (видалення контейнера) | Так |
+| Перезавантаження системи | Так |
+| `docker compose down -v` | **Ні** — явне видалення volume |
+
+### Перезбірка образу після змін у коді
+
+```bash
+docker compose build app
+docker compose up -d
+```
+
+### Тестування Docker-розгортання
+
+```bash
+# Кореневий ендпоінт — HTML
+curl -H 'Accept: text/html' http://localhost/
+
+# Список нотаток — JSON
+curl -H 'Accept: application/json' http://localhost/notes
+
+# Створення нотатки
+curl -X POST http://localhost/notes \
+     -H 'Content-Type: application/json' \
+     -d '{"title":"Docker нотатка","content":"Працює!"}'
+
+# Перевірка readiness (напряму до контейнера app, минаючи nginx)
+docker compose exec app wget -qO- http://localhost:5200/health/ready
+
+# Health-ендпоінти НЕ доступні через nginx
+curl http://localhost/health/alive   # очікується: 404
+
+# Підключення до БД всередині контейнера
+docker compose exec db psql -U mywebapp -d mywebapp
+```
+
+---
+
 ## Розгортання
 
 ### Базовий образ ВМ
