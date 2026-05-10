@@ -1,0 +1,13 @@
+---
+extends: default
+
+rules:
+  line-length:
+    max: 120
+  truthy:
+    # allow 'on' as a mapping key (GitHub Actions uses "on:" as trigger)
+    check-keys: false
+  comments:
+    min-spaces-from-content: 1
+  braces:
+    forbid-flow-sequences: false
