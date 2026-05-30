@@ -4,6 +4,7 @@ import { rootRoutes }   from './modules/root/route';
 import { healthRoutes } from './modules/health/route';
 import { notesRoutes }  from './modules/notes/route';
 
+error;
 export function buildApp() {
   const app = Fastify({ logger: true });
 
